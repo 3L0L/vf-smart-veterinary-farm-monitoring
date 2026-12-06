@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="VF - Smart Veterinary Farm Monitoring: a bilingual English/Arabic demo dashboard for postoperative monitoring of farm animals, with vital-sign trends, alerts and production KPIs.">
+<title>VF – Smart Veterinary Farm Monitoring</title>
+<style>
+:root{--navy:#123B52;--teal:#167C80;--ink:#22333b;--mut:#5f747d;--bg:#f2f7f8;--line:#d9e5e8;--g:#2e9e5b;--o:#e08a1e;--r:#d23b3b}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 "Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit}
+header.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 20px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:26px;letter-spacing:3px}
+nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+nav button,.lang button{background:none;border:0;color:#cfe3e8;padding:7px 12px;border-radius:8px;cursor:pointer}
+nav button.on,nav button:hover{background:#ffffff22;color:#fff}
+.lang button{border:1px solid #ffffff55}.lang button.on{background:#fff;color:var(--navy);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fd6d9;outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:22px 18px 60px}
+.view{display:none}.view.on{display:block}
+.hero{background:linear-gradient(135deg,#0e2f42,#167C80);color:#fff;border-radius:18px;padding:56px 36px;display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center}
+.hero h1{font-size:40px;line-height:1.2;margin:0 0 14px}
+.hero p{color:#d6ecef;max-width:52ch}
+.herart{font-size:96px;text-align:center;line-height:1.1;letter-spacing:6px}
+.btn{background:var(--teal);color:#fff;border:0;padding:11px 20px;border-radius:10px;cursor:pointer;font-weight:600}
+.btn.w{background:#fff;color:var(--navy)}.btn.l{background:none;border:1px solid #ffffff99;color:#fff}
+.btn.s{background:#fff;border:1px solid var(--line);color:var(--navy);padding:6px 12px}
+.btn.s.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.kpi b{display:block;font-size:30px;color:var(--navy)}
+h2{color:var(--navy);margin:22px 0 10px}h3{color:var(--teal);margin:16px 0 6px}
+.pill{display:inline-block;padding:2px 11px;border-radius:20px;color:#fff;font-size:13px;font-weight:700}
+.pill.g{background:var(--g)}.pill.o{background:var(--o)}.pill.r{background:var(--r)}.pill.n{background:#7a8c93}
+.note{background:#fff7e6;border-inline-start:4px solid var(--o);padding:10px 14px;border-radius:8px;margin:10px 0;font-size:14px}
+.demo{background:#e8f3f4;color:var(--teal);padding:2px 9px;border-radius:12px;font-size:12px;font-weight:700}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start}
+.tw{overflow-x:auto;border-radius:10px;border:1px solid var(--line)}
+form.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:flex;flex-direction:column;font-size:14px;color:var(--mut);gap:3px}
+input,select,textarea{padding:8px 10px;border:1px solid #b9cbd0;border-radius:8px;background:#fff;color:var(--ink)}
+.filters{display:flex;gap:10px;flex-wrap:wrap}
+.a{cursor:pointer}.a:hover{border-color:var(--teal)}
+.bars{display:flex;gap:8px;align-items:flex-end;height:120px}
+.bars div{flex:1;background:var(--teal);border-radius:4px 4px 0 0;text-align:center;color:#fff;font-size:11px;min-height:4px}
+.err{color:var(--r);font-size:14px;min-height:20px}
+svg text{font-size:11px;fill:var(--mut)}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:20px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:34px 22px}.hero h1{font-size:30px}.steps{grid-template-columns:1fr}}
+@media print{header.top,.noprint,footer{display:none!important}body{background:#fff}main{max-width:none;padding:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="logo">VF</span>
+  <nav id="nav"></nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button id="l-en" data-l="en">EN</button><button id="l-ar" data-l="ar">العربية</button>
+  </div>
+</header>
+<main>
+<section class="view on" id="v-home">
+  <div class="hero">
+    <div>
+      <h1 data-i="h1"></h1>
+      <p data-i="sub"></p>
+      <div class="row"><button class="btn w" data-go="dash" data-i="enter"></button><button class="btn l" id="exp" data-i="explore"></button></div>
+    </div>
+    <div class="herart" aria-hidden="true">🐄🐑<br>🐪🐎</div>
+  </div>
+  <div class="steps" id="feat">
+    <div class="card"><h3 data-i="w1t"></h3><span data-i="w1"></span></div>
+    <div class="card"><h3 data-i="w2t"></h3><span data-i="w2"></span></div>
+    <div class="card"><h3 data-i="w3t"></h3><span data-i="w3"></span></div>
+  </div>
+  <div class="note" data-i="safe"></div>
+</section>
+
+<section class="view" id="v-dash">
+  <h2 data-i="nav_dash"></h2>
+  <div class="note"><span class="demo" data-i="demo"></span> <span data-i="demonote"></span></div>
+  <div class="grid" id="kpis"></div>
+  <h3 data-i="alertc"></h3><div id="alerts"></div>
+  <h3 data-i="prod"></h3><div class="grid" id="prodk"></div>
+  <h3 data-i="audit"></h3><div id="audit" class="card"></div>
+</section>
+
+<section class="view" id="v-animals">
+  <h2 data-i="nav_animals"></h2>
+  <div class="filters">
+    <select id="fsp"></select><select id="fpu"></select><select id="fst"></select>
+    <input id="fpen" data-ph="pen">
+  </div>
+  <div class="grid" id="list" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))"></div>
+</section>
+
+<section class="view" id="v-add">
+  <h2 data-i="nav_add"></h2>
+  <form class="f card" id="addf">
+    <label><span data-i="tag"></span><input id="a-tag" required></label>
+    <label><span data-i="species"></span><select id="a-sp"></select></label>
+    <label><span data-i="breed"></span><input id="a-br"></label>
+    <label><span data-i="sex"></span><select id="a-sx"></select></label>
+    <label><span data-i="dob"></span><input id="a-dob" type="date"></label>
+    <label><span data-i="weight"></span><input id="a-w" type="number" min="1" step="0.1"></label>
+    <label><span data-i="pen"></span><input id="a-pen"></label>
+    <label><span data-i="vet"></span><input id="a-vet"></label>
+    <label><span data-i="purpose"></span><select id="a-pu"></select></label>
+    <label><span data-i="surg"></span><input id="a-surg" placeholder="-"></label>
+    <label><span data-i="surgd"></span><input id="a-sd" type="date"></label>
+    <label style="grid-column:1/-1"><span data-i="hist"></span><textarea id="a-h" rows="2"></textarea></label>
+    <div style="grid-column:1/-1"><button class="btn" data-i="save"></button> <span class="err" id="a-err"></span></div>
+  </form>
+</section>
+
+<section class="view" id="v-entry">
+  <h2 data-i="nav_entry"></h2>
+  <div class="row" style="margin:0 0 12px"><button class="btn s on" id="m-man" data-i="manual"></button><button class="btn s" id="m-sen" data-i="sensor"></button></div>
+  <form class="f card" id="entf">
+    <label><span data-i="animal"></span><select id="e-an"></select></label>
+    <label><span data-i="param"></span><select id="e-p"></select></label>
+    <label><span data-i="value"></span><input id="e-v" type="number" step="0.1" required></label>
+    <label><span data-i="dt"></span><input id="e-t" type="datetime-local" required></label>
+    <label><span data-i="method"></span><input id="e-m"></label>
+    <label><span data-i="obs"></span><input id="e-o" required></label>
+    <label style="grid-column:1/-1"><span data-i="notes"></span><input id="e-n"></label>
+    <div style="grid-column:1/-1"><button class="btn" data-i="save"></button> <span class="err" id="e-err"></span></div>
+  </form>
+  <div class="card" id="sensbox" style="display:none"></div>
+</section>
+
+<section class="view" id="v-detail"><div id="detail"></div></section>
+</main>
+<footer>VF – Smart Veterinary Farm Monitoring · <span data-i="foot"></span></footer>
+
+<script>
+const T={en:{
+nav_home:"Home",nav_dash:"Dashboard",nav_animals:"Animals",nav_add:"Add animal",nav_entry:"Enter data",
+h1:"Smarter Postoperative Care. Healthier, More Productive Herds.",
+sub:"VF combines smart sensors, manual clinical records and AI-assisted trend analysis to follow recovery after surgery and flag early complications in farm animals.",
+enter:"Enter Dashboard",explore:"Explore Features",
+w1t:"Connect sensors or enter data",w1:"Use smart sensors, or record measurements by hand with observer and method.",
+w2t:"Monitor vital signs",w2:"Temperature, pulse, respiration and pain score with species reference ranges and trends.",
+w3t:"Review AI alerts and production",w3:"Green, orange and red alerts, plus milk yield, ADG and FCR.",
+safe:"AI is decision support only. It never confirms a diagnosis, never prescribes medication and never replaces a veterinarian.",
+demo:"DEMO",demonote:"Sample records and simulated sensor readings. Edit or delete them freely.",
+total:"Registered animals",post:"Postoperative cases",normal:"Normal",attn:"Needs attention",crit:"Critical alerts",sens:"Connected sensors (0 real)",
+alertc:"Alert center",noal:"No active alerts.",prod:"Production overview",audit:"Audit trail",
+dairyavg:"Dairy herd: average daily milk (L)",dairytot:"Dairy herd: total daily milk (L)",adgavg:"Fattening: average ADG (kg/day)",
+species:"Species",cattle:"Cattle",buffalo:"Buffalo",sheep:"Sheep",goat:"Goats",camel:"Camels",horse:"Horses",
+dairy:"Dairy",fattening:"Fattening",breeding:"Breeding",other:"Other",allsp:"All species",allpu:"All purposes",allst:"All statuses",
+pen:"Farm / pen",g:"Normal",o:"Needs attention",r:"Critical",n:"No data",
+tag:"Animal ID / tag",breed:"Breed",sex:"Sex",female:"Female",male:"Male",dob:"Date of birth",weight:"Body weight (kg)",vet:"Responsible veterinarian",
+purpose:"Production purpose",surg:"Surgery performed",surgd:"Surgery date",hist:"Clinical history",save:"Save",
+animal:"Animal",param:"Parameter",value:"Value",dt:"Date and time",method:"Measurement method",obs:"Observer",notes:"Notes",
+manual:"Manual entry",sensor:"Smart sensor mode",
+temp:"Body temperature",hr:"Heart rate",rr:"Respiratory rate",pain:"Pain score (0–10)",
+sensinfo:"Sensor mode is integration-ready (IoT / external API). No hardware is connected, so every sensor value in this app is simulated demo data and labelled as such.",
+sensor_src:"Sensor (simulated)",manual_src:"Manual",
+e_req:"Fill in all required fields.",e_range:"Value outside the possible range for this parameter.",ok:"Saved.",
+back:"Back",print:"Print / save PDF report",delete:"Delete",ack:"Acknowledge",acked:"Acknowledged",open:"Open",
+info:"General information",latest:"Latest value",source:"Source",time:"Time",status:"Status",trend:"Trend",
+up:"rising",down:"falling",flat:"stable",period:"Period",h6:"6 hours",h24:"24 hours",d7:"7 days",
+refr:"General reference range (confirm clinically)",pod:"Postoperative day",
+ai:"AI-assisted analysis",aisev:"Severity",affected:"Affected measurements",poss:"Possible explanations (not a diagnosis)",next:"Recommended next checks",
+nofind:"No out-of-range trend detected.",
+x_temp:"possible fever or infection process",x_hr:"possible pain, stress, blood loss or infection",x_rr:"possible respiratory distress, pain or heat load",x_pain:"inadequate pain control or wound complication",
+c1:"Inspect the surgical wound for swelling, discharge or bleeding",c2:"Re-measure temperature, pulse and respiration manually",c3:"Check mucous membrane color, capillary refill and hydration",c4:"Check appetite, rumination and gut sounds",
+critmsg:"CRITICAL: immediate veterinary assessment is recommended. Do not delay.",
+hist2:"Measurement history",prodmod:"Production",milk:"Daily milk yield",am:"Morning",pm:"Evening",avg7:"7-day average",drop:"Yield today is below the animal's own 7-day baseline. Reduced yield alone does not indicate a disease; review with a veterinarian.",
+adg:"ADG (kg/day)",fcr:"FCR",insuf:"Insufficient Data",dof:"Days on feed",wprev:"Previous weight",wcur:"Current weight",feed:"Feed consumed in period (kg)",
+none:"None",assigned:"Responsible",foot:"Bilingual English / Arabic",
+nores:"No animals match these filters.",e_dup:"This animal ID is already in use.",e_noan:"Add an animal first, then record its measurements.",delq:"Delete this animal and all of its measurements?",
+},ar:{
+nav_home:"الرئيسية",nav_dash:"لوحة المتابعة",nav_animals:"الحيوانات",nav_add:"إضافة حيوان",nav_entry:"إدخال البيانات",
+h1:"رعاية أذكى بعد الجراحة. قطعان أصح وأكثر إنتاجية.",
+sub:"يجمع VF بين المستشعرات الذكية والسجلات السريرية اليدوية وتحليل الاتجاهات بمساعدة الذكاء الاصطناعي لمتابعة التعافي بعد الجراحة والتنبيه المبكر للمضاعفات في حيوانات المزرعة.",
+enter:"ادخل إلى لوحة المتابعة",explore:"استكشف المزايا",
+w1t:"اربط المستشعرات أو أدخل البيانات",w1:"استخدم المستشعرات الذكية أو سجّل القياسات يدويًا مع اسم المراقب وطريقة القياس.",
+w2t:"تابع العلامات الحيوية",w2:"الحرارة والنبض والتنفس ودرجة الألم مع المعدلات المرجعية للنوع والاتجاهات.",
+w3t:"راجع تنبيهات الذكاء الاصطناعي والإنتاج",w3:"تنبيهات خضراء وبرتقالية وحمراء، مع إنتاج الحليب ومعدل الزيادة اليومية (ADG) ومعامل التحويل الغذائي (FCR).",
+safe:"الذكاء الاصطناعي أداة دعم قرار فقط. لا يؤكد التشخيص ولا يصف أدوية ولا يحل محل الطبيب البيطري.",
+demo:"تجريبي",demonote:"سجلات عيّنة وقراءات مستشعرات محاكاة. يمكنك تعديلها أو حذفها.",
+total:"الحيوانات المسجلة",post:"حالات ما بعد الجراحة",normal:"طبيعي",attn:"تحتاج انتباهًا",crit:"تنبيهات حرجة",sens:"المستشعرات المتصلة (0 حقيقي)",
+alertc:"مركز التنبيهات",noal:"لا توجد تنبيهات نشطة.",prod:"نظرة على الإنتاج",audit:"سجل التدقيق",
+dairyavg:"قطيع الحليب: متوسط الحليب اليومي (لتر)",dairytot:"قطيع الحليب: إجمالي الحليب اليومي (لتر)",adgavg:"التسمين: متوسط ADG (كجم/يوم)",
+species:"النوع",cattle:"أبقار",buffalo:"جاموس",sheep:"أغنام",goat:"ماعز",camel:"إبل",horse:"خيول",
+dairy:"حليب",fattening:"تسمين",breeding:"تربية",other:"أخرى",allsp:"كل الأنواع",allpu:"كل الأغراض",allst:"كل الحالات",
+pen:"المزرعة / الحظيرة",g:"طبيعي",o:"يحتاج انتباهًا",r:"حرج",n:"لا بيانات",
+tag:"رقم الحيوان / الوسم",breed:"السلالة",sex:"الجنس",female:"أنثى",male:"ذكر",dob:"تاريخ الميلاد",weight:"وزن الجسم (كجم)",vet:"الطبيب البيطري المسؤول",
+purpose:"غرض الإنتاج",surg:"الجراحة المُجراة",surgd:"تاريخ الجراحة",hist:"التاريخ المرضي",save:"حفظ",
+animal:"الحيوان",param:"المؤشر",value:"القيمة",dt:"التاريخ والوقت",method:"طريقة القياس",obs:"المراقب",notes:"ملاحظات",
+manual:"إدخال يدوي",sensor:"وضع المستشعرات الذكية",
+temp:"درجة حرارة الجسم",hr:"معدل ضربات القلب",rr:"معدل التنفس",pain:"درجة الألم (0–10)",
+sensinfo:"وضع المستشعرات جاهز للتكامل (إنترنت الأشياء / واجهات خارجية). لا توجد أجهزة متصلة، لذا كل قراءة مستشعر في هذا التطبيق هي بيانات تجريبية محاكاة ومُعلَّمة بذلك.",
+sensor_src:"مستشعر (محاكاة)",manual_src:"يدوي",
+e_req:"املأ جميع الحقول المطلوبة.",e_range:"القيمة خارج النطاق الممكن لهذا المؤشر.",ok:"تم الحفظ.",
+back:"رجوع",print:"طباعة / حفظ تقرير PDF",delete:"حذف",ack:"تأكيد الاطلاع",acked:"تم الاطلاع",open:"فتح",
+info:"معلومات عامة",latest:"آخر قيمة",source:"المصدر",time:"الوقت",status:"الحالة",trend:"الاتجاه",
+up:"في ارتفاع",down:"في انخفاض",flat:"مستقر",period:"الفترة",h6:"6 ساعات",h24:"24 ساعة",d7:"7 أيام",
+refr:"المعدل المرجعي العام (يُؤكَّد سريريًا)",pod:"يوم ما بعد الجراحة",
+ai:"تحليل بمساعدة الذكاء الاصطناعي",aisev:"الخطورة",affected:"القياسات المتأثرة",poss:"تفسيرات محتملة (ليست تشخيصًا)",next:"الفحوصات التالية الموصى بها",
+nofind:"لم يُكتشف اتجاه خارج النطاق.",
+x_temp:"احتمال حمى أو عملية التهابية",x_hr:"احتمال ألم أو إجهاد أو فقدان دم أو عدوى",x_rr:"احتمال ضيق تنفس أو ألم أو إجهاد حراري",x_pain:"احتمال عدم كفاية السيطرة على الألم أو مضاعفات في الجرح",
+c1:"افحص جرح الجراحة بحثًا عن تورم أو إفرازات أو نزف",c2:"أعد قياس الحرارة والنبض والتنفس يدويًا",c3:"افحص لون الأغشية المخاطية وزمن امتلاء الشعيرات والإماهة",c4:"افحص الشهية والاجترار وأصوات الأمعاء",
+critmsg:"حرج: يوصى بتقييم بيطري فوري. لا تؤجل.",
+hist2:"سجل القياسات",prodmod:"الإنتاج",milk:"إنتاج الحليب اليومي",am:"صباحًا",pm:"مساءً",avg7:"متوسط 7 أيام",drop:"إنتاج اليوم أقل من خط الأساس الخاص بالحيوان لآخر 7 أيام. انخفاض الحليب وحده لا يدل على مرض؛ راجع الطبيب البيطري.",
+adg:"ADG (كجم/يوم)",fcr:"FCR",insuf:"بيانات غير كافية",dof:"أيام التسمين",wprev:"الوزن السابق",wcur:"الوزن الحالي",feed:"العلف المستهلك في الفترة (كجم)",
+none:"لا يوجد",assigned:"المسؤول",foot:"ثنائي اللغة عربي / إنجليزي",
+nores:"لا توجد حيوانات مطابقة لهذه الفلاتر.",e_dup:"رقم الحيوان هذا مستخدم بالفعل.",e_noan:"أضف حيوانًا أولًا ثم سجّل قياساته.",delq:"حذف هذا الحيوان وكل قياساته؟",
+}};
+const SP=["cattle","buffalo","sheep","goat","camel","horse"],PU=["dairy","fattening","breeding","other"],PA=["temp","hr","rr","pain"];
+const UN={temp:"°C",hr:"bpm",rr:"/min",pain:"/10"};
+const LIM={temp:[30,45],hr:[10,300],rr:[2,120],pain:[0,10]};
+const RG={cattle:{temp:[38,39.3],hr:[48,84],rr:[10,30]},sheep:{temp:[38.5,39.7],hr:[70,90],rr:[12,25]},camel:{temp:[36.5,38.5],hr:[30,50],rr:[5,12]},horse:{temp:[37.2,38.3],hr:[28,44],rr:[8,16]}};
+const grp=s=>({buffalo:"cattle",goat:"sheep"}[s]||s);
+const rg=(a,p)=>(RG[grp(a.sp)]||{})[p];
+const H=36e5,now=Date.now();
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let L=store.get("vf_l")||"en",S=null,cur=null,per=24;
+const t=k=>T[L][k]||k,$=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fd=x=>new Date(x).toLocaleString(L=="ar"?"ar-EG":"en-GB",{dateStyle:"short",timeStyle:"short"});
+function demo(){
+ const mk=(id,sp,sx,br,pu,pen,w,vet,extra,ser)=>{const a={id,sp,sx,br,pu,pen,w,vet,demo:1,hist:"",ack:0,...extra,v:[]};
+  [44,36,28,20,12,4].forEach((h,i)=>Object.keys(ser).forEach(p=>a.v.push({p,x:ser[p][i],t:now-h*H,s:"sim",by:"—"})));return a};
+ return{log:[],animals:[
+ mk("C-101","cattle","female","Holstein","dairy","Pen A",620,"Dr. Demo",{surg:"C-section",sd:new Date(now-3*864e5).toISOString().slice(0,10),hist:"Demo case"},{temp:[38.6,38.8,39.1,39.5,39.9,40.2],hr:[70,74,80,88,94,102],rr:[24,26,28,32,36,40]}),
+ mk("S-204","sheep","female","Barki","breeding","Pen C",52,"Dr. Demo",{},{temp:[39,39.1,39,39.2,39.1,39],hr:[76,78,75,77,76,78],rr:[20,19,21,20,20,19]}),
+ mk("B-310","buffalo","female","Egyptian","dairy","Pen B",540,"Dr. Demo",{milk:[[6,5.4],[6.1,5.3],[6.2,5.4],[6,5.5],[6.1,5.2],[5.9,5.3],[4.4,4]],dim:96,lact:2},{temp:[38.2,38.3,38.2,38.4,38.3,38.2],hr:[60,62,61,63,60,62],rr:[18,19,18,20,19,18]}),
+ mk("F-415","cattle","male","Baladi","fattening","Pen D",446,"Dr. Demo",{wp:412,wpd:"2026-11-06",wc:446,wcd:"2026-12-04",feed:266,dof:60},{temp:[38.5,38.6,38.5,38.6,38.5,38.6],hr:[66,67,66,68,66,67],rr:[22,22,23,22,22,22]})]}}
+try{S=JSON.parse(store.get("vf_s"))}catch(e){}
+if(!S||!S.animals)S=demo();
+if(!Array.isArray(S.log))S.log=[];
+S.animals.forEach(a=>{if(!Array.isArray(a.v))a.v=[]});
+const save=()=>store.set("vf_s",JSON.stringify(S));
+const log=m=>{S.log.unshift(fd(Date.now())+" — "+m);S.log=S.log.slice(0,30);save()};
+const last=(a,p)=>a.v.filter(v=>v.p==p).sort((x,y)=>y.t-x.t)[0];
+function ana(a){const out=[];let n=0,hi=0;
+ PA.forEach(p=>{const l=last(a,p);if(!l)return;let bad=0;
+  if(p=="pain")bad=l.x>=7?2:l.x>=4?1:0;else{const r=rg(a,p);if(r&&(l.x<r[0]||l.x>r[1]))bad=1}
+  if(p=="temp"&&l.x>=40)bad=2;
+  if(bad){n++;if(bad>1)hi=1;const s=a.v.filter(v=>v.p==p).sort((x,y)=>x.t-y.t);out.push({p,l,d:s.length>1?l.x-s[0].x:0})}});
+ const lv=a.v.length?(hi||n>=3?"r":n?"o":"g"):"n";return{lv,out}}
+const post=a=>!!a.surg;
+function pod(a){return a.sd?Math.max(0,Math.floor((Date.now()-new Date(a.sd))/864e5)):"-"}
+const pill=l=>`<span class="pill ${l}">${t(l)}</span>`;
+function milkAvg(a){return a.milk?a.milk.map(d=>d[0]+d[1]):[]}
+function adg(a){if(a.wp&&a.wc&&a.wpd&&a.wcd){const d=(new Date(a.wcd)-new Date(a.wpd))/864e5;if(d>0)return{adg:(a.wc-a.wp)/d,fcr:a.feed&&a.wc>a.wp?a.feed/(a.wc-a.wp):null}}return null}
+
+function fill(sel,arr,all){sel.innerHTML=(all?`<option value="">${t(all)}</option>`:"")+arr.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}
+function setLang(l){
+ const keep={};["fsp","fpu","fst","a-sp","a-sx","a-pu","e-an","e-p"].forEach(i=>keep[i]=$(i).value);
+ L=l;store.set("vf_l",l);document.documentElement.lang=l;document.documentElement.dir=l=="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+ document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+ $("l-en").classList.toggle("on",l=="en");$("l-ar").classList.toggle("on",l=="ar");
+ const spo=SP.map(s=>[s,t(s)]),puo=PU.map(s=>[s,t(s)]);
+ fill($("fsp"),spo,"allsp");fill($("fpu"),puo,"allpu");fill($("fst"),["g","o","r","n"].map(s=>[s,t(s)]),"allst");
+ fill($("a-sp"),spo);fill($("a-pu"),puo);fill($("a-sx"),[["female",t("female")],["male",t("male")]]);
+ fill($("e-p"),PA.map(p=>[p,t(p)]));fillAn();if($("sensbox").style.display=="block")sensCard();
+ for(const i in keep)if(keep[i]!=="")$(i).value=keep[i];
+ nav();render();
+}
+function fillAn(){const v=$("e-an").value;fill($("e-an"),S.animals.map(a=>[a.id,a.id+" – "+t(a.sp)]));if(v)$("e-an").value=v}
+function nav(){const cur0=document.querySelector(".view.on").id.slice(2);
+ $("nav").innerHTML=["home","dash","animals","add","entry"].map(k=>`<button data-go="${k}" class="${k==cur0?"on":""}">${t("nav_"+k)}</button>`).join("")}
+function go(v){document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id=="v-"+v));nav();render();scrollTo(0,0)}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-go]");if(b){go(b.dataset.go);return}
+ const l=e.target.closest("[data-l]");if(l){setLang(l.dataset.l);return}
+ const o=e.target.closest("[data-open]");if(o){openA(o.dataset.open);return}
+ const k=e.target.closest("[data-ack]");if(k){ack(k.dataset.ack);return}
+ const d=e.target.closest("[data-del]");if(d){del(d.dataset.del);return}
+ const p=e.target.closest("[data-per]");if(p){per=+p.dataset.per;renderDetail()}});
+$("exp").onclick=()=>$("feat").scrollIntoView({behavior:"smooth"});
+["fsp","fpu","fst","fpen"].forEach(i=>$(i).oninput=renderList);
+
+function render(){renderDash();renderList();if(document.querySelector(".view.on").id=="v-detail")renderDetail()}
+function renderDash(){
+ const A=S.animals,st=A.map(ana),c=l=>st.filter(s=>s.lv==l).length;
+ const k=[[A.length,"total"],[A.filter(post).length,"post"],[c("g"),"normal"],[c("o"),"attn"],[c("r"),"crit"],[0,"sens"]];
+ $("kpis").innerHTML=k.map(x=>`<div class="card kpi"><b>${x[0]}</b>${t(x[1])}</div>`).join("");
+ const al=A.map((a,i)=>[a,st[i]]).filter(x=>x[1].lv=="o"||x[1].lv=="r");
+ $("alerts").innerHTML=al.length?al.map(([a,s])=>`<div class="card" style="margin-bottom:8px">${pill(s.lv)} <b>${esc(a.id)}</b> – ${s.out.map(o=>t(o.p)).join(", ")} <button class="btn s" data-open="${esc(a.id)}">${t("open")}</button> <button class="btn s" data-ack="${esc(a.id)}" ${a.ack?"disabled":""}>${a.ack?t("acked"):t("ack")}</button></div>`).join(""):`<div class="card">${t("noal")}</div>`;
+ const d=A.filter(a=>a.milk),f=A.map(adg).filter(Boolean);
+ const tot=d.reduce((s,a)=>s+(milkAvg(a).slice(-1)[0]||0),0);
+ $("prodk").innerHTML=`<div class="card kpi"><b>${d.length?(tot/d.length).toFixed(1):"—"}</b>${t("dairyavg")}</div><div class="card kpi"><b>${d.length?tot.toFixed(1):"—"}</b>${t("dairytot")}</div><div class="card kpi"><b>${f.length?(f.reduce((s,x)=>s+x.adg,0)/f.length).toFixed(2):"—"}</b>${t("adgavg")}</div>`;
+ $("audit").innerHTML=S.log.length?S.log.slice(0,6).map(x=>`<div>${x}</div>`).join(""):t("none");
+ fillAn()}
+function ack(id){const a=S.animals.find(x=>x.id==id);a.ack=1;log("Alert acknowledged: "+id);render()}
+function openA(id){cur=id;go("detail")}
+function renderList(){
+ const sp=$("fsp").value,pu=$("fpu").value,s=$("fst").value,pn=$("fpen").value.toLowerCase();
+ const r=S.animals.filter(a=>(!sp||a.sp==sp)&&(!pu||a.pu==pu)&&(!s||ana(a).lv==s)&&(!pn||(a.pen||"").toLowerCase().includes(pn)));
+ $("list").innerHTML=r.length?r.map(a=>`<div class="card a" data-open="${esc(a.id)}"><b>${esc(a.id)}</b> ${a.demo?`<span class="demo">${t("demo")}</span>`:""}<br>${t(a.sp)} · ${t(a.pu)} · ${esc(a.pen||"")}<br>${pill(ana(a).lv)} ${post(a)?" "+t("pod")+": "+pod(a):""}</div>`).join(""):`<div class="card">${t("nores")}</div>`}
+
+function chart(a,p){const r=rg(a,p),cut=Date.now()-per*H;
+ const d=a.v.filter(v=>v.p==p&&v.t>=cut).sort((x,y)=>x.t-y.t);if(d.length<2)return`<div class="card">${t("insuf")}</div>`;
+ const W=560,Hh=150,xs=d.map(v=>v.x).concat(r||[]),mn=Math.min(...xs)-1,mx=Math.max(...xs)+1,X=i=>30+i*(W-50)/(d.length-1),Y=v=>Hh-20-(v-mn)/(mx-mn)*(Hh-40);
+ return`<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="${t(p)}">${r?`<rect x="30" y="${Y(r[1])}" width="${W-50}" height="${Y(r[0])-Y(r[1])}" fill="#2e9e5b22"/>`:""}<polyline fill="none" stroke="#167C80" stroke-width="2.5" points="${d.map((v,i)=>X(i)+","+Y(v.x)).join(" ")}"/>${d.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v.x)}" r="3.5" fill="#123B52"/>`).join("")}<text x="2" y="14">${mx.toFixed(0)}</text><text x="2" y="${Hh-20}">${mn.toFixed(0)}</text></svg>`}
+function renderDetail(){
+ const a=S.animals.find(x=>x.id==cur);if(!a){$("detail").innerHTML="";return}
+ const an=ana(a),lvl=an.lv;
+ let h=`<div class="row noprint" style="margin-top:0"><button class="btn s" data-go="animals">${t("back")}</button><button class="btn" onclick="print()">${t("print")}</button><button class="btn s" data-del="${esc(a.id)}">${t("delete")}</button></div>
+ <h2>${esc(a.id)} ${a.demo?`<span class="demo">${t("demo")}</span>`:""} ${pill(lvl)}</h2>
+ <div class="card">${t("species")}: ${t(a.sp)} · ${esc(a.br||"-")} · ${t(a.sx)} · ${esc(a.w||"-")} kg · ${t("purpose")}: ${t(a.pu)}<br>${t("pen")}: ${esc(a.pen||"-")} · ${t("assigned")}: ${esc(a.vet||"-")}${post(a)?`<br>${t("surg")}: ${esc(a.surg)} (${esc(a.sd||"-")}) · ${t("pod")}: ${pod(a)}`:""}${a.hist?`<br>${t("hist")}: ${esc(a.hist)}`:""}</div>
+ <h3>${t("ai")}</h3><div class="card">`;
+ if(lvl=="n"||lvl=="g")h+=t("nofind");else{
+  h+=`${pill(lvl)} ${t("aisev")}: ${t(lvl)}<br><b>${t("affected")}:</b> `+an.out.map(o=>`${t(o.p)} ${o.l.x} ${UN[o.p]} (${o.d>0?t("up"):o.d<0?t("down"):t("flat")})`).join("; ")+`<br><b>${t("poss")}:</b> `+an.out.map(o=>t("x_"+o.p)).join("; ")+`<br><b>${t("next")}:</b> ${["c1","c2","c3","c4"].map(t).join("; ")}`;
+  if(lvl=="r")h+=`<div class="note" style="background:#fdeaea;border-color:var(--r)"><b>${t("critmsg")}</b></div>`}
+ h+=`<br><small>${a.ack?t("acked")+" · ":""}${t("safe")}</small></div>
+ <h3>${t("period")}</h3><div class="row noprint" style="margin-top:0">${[[6,"h6"],[24,"h24"],[168,"d7"]].map(([v,k])=>`<button class="btn s" style="${per==v?"background:var(--teal);color:#fff":""}" data-per="${v}">${t(k)}</button>`).join("")}</div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">`;
+ PA.forEach(p=>{const l=last(a,p),r=rg(a,p);if(!l){return}
+  const s=a.v.filter(v=>v.p==p).sort((x,y)=>x.t-y.t),dd=s.length>1?l.x-s[s.length-2].x:0,sl=ana({...a,v:a.v.filter(v=>v.p==p)});
+  h+=`<div class="card"><b>${t(p)}</b> ${pill(sl.lv)}<br><span style="font-size:26px;color:var(--navy)">${l.x}</span> ${UN[p]} · ${dd>0?"↑ "+t("up"):dd<0?"↓ "+t("down"):"→ "+t("flat")}<br><small>${fd(l.t)} · ${t("source")}: ${l.s=="manual"?t("manual_src"):t("sensor_src")}${r?`<br>${t("refr")}: ${r[0]}–${r[1]}`:""}</small>${chart(a,p)}</div>`});
+ h+=`</div>`;
+ if(a.pu=="dairy"||a.milk){h+=`<h3>${t("prodmod")}: ${t("milk")}</h3><div class="card">`;
+  if(a.milk){const tt=milkAvg(a),base=tt.slice(0,-1).reduce((x,y)=>x+y,0)/(tt.length-1);
+   h+=`<div class="bars">${tt.map(v=>`<div style="height:${v*8}px">${v.toFixed(1)}</div>`).join("")}</div>${t("am")}/${t("pm")}: ${a.milk.slice(-1)[0][0]} / ${a.milk.slice(-1)[0][1]} L · ${t("avg7")}: ${(tt.reduce((x,y)=>x+y,0)/tt.length).toFixed(1)} L`;
+   if(tt[tt.length-1]<base*.8)h+=`<div class="note">${t("drop")}</div>`}else h+=t("insuf");h+=`</div>`}
+ if(a.pu=="fattening"){const g=adg(a);h+=`<h3>${t("prodmod")}</h3><div class="card">`;
+  h+=g?`${t("wprev")}: ${a.wp} kg (${a.wpd}) · ${t("wcur")}: ${a.wc} kg (${a.wcd}) · ${t("feed")}: ${a.feed||"—"} · ${t("dof")}: ${a.dof||"—"}<br><b>${t("adg")}: ${g.adg.toFixed(2)}</b> · <b>${t("fcr")}: ${g.fcr?g.fcr.toFixed(1):t("insuf")}</b>`:t("insuf");h+=`</div>`}
+ const rows=a.v.slice().sort((x,y)=>y.t-x.t).slice(0,25);
+ h+=`<h3>${t("hist2")}</h3><div class="tw"><table><tr><th>${t("time")}</th><th>${t("param")}</th><th>${t("value")}</th><th>${t("source")}</th><th>${t("obs")}</th></tr>${rows.map(v=>`<tr><td>${fd(v.t)}</td><td>${t(v.p)}</td><td>${v.x} ${UN[v.p]}</td><td>${v.s=="manual"?t("manual_src"):t("sensor_src")}</td><td>${esc(v.by||"—")}</td></tr>`).join("")}</table></div>`;
+ $("detail").innerHTML=h}
+function del(id){if(!confirm(t("delq")))return;S.animals=S.animals.filter(a=>a.id!=id);log("Animal deleted: "+id);if(cur==id)cur=null;go("animals")}
+
+$("addf").onsubmit=e=>{e.preventDefault();const id=$("a-tag").value.trim();
+ if(!id){$("a-err").textContent=t("e_req");return}
+ if(S.animals.some(a=>a.id==id)){$("a-err").textContent=t("e_dup");return}
+ const a={id,sp:$("a-sp").value,br:$("a-br").value,sx:$("a-sx").value,dob:$("a-dob").value,w:+$("a-w").value||0,pen:$("a-pen").value,vet:$("a-vet").value,pu:$("a-pu").value,hist:$("a-h").value,ack:0,v:[]};
+ if($("a-surg").value.trim()){a.surg=$("a-surg").value.trim();a.sd=$("a-sd").value}
+ S.animals.push(a);log("Animal added: "+id);e.target.reset();$("a-err").textContent=t("ok");setLang(L);cur=id};
+$("entf").onsubmit=e=>{e.preventDefault();const p=$("e-p").value,x=parseFloat($("e-v").value),tm=new Date($("e-t").value).getTime(),by=$("e-o").value.trim();
+ if(isNaN(x)||isNaN(tm)||!by){$("e-err").textContent=t("e_req");return}
+ if(x<LIM[p][0]||x>LIM[p][1]){$("e-err").textContent=t("e_range");return}
+ const a=S.animals.find(z=>z.id==$("e-an").value);if(!a){$("e-err").textContent=t("e_noan");return}
+ a.v.push({p,x,t:tm,s:"manual",by,m:$("e-m").value,n:$("e-n").value});a.ack=0;
+ log(`Manual ${p}=${x} for ${a.id} by ${by}`);$("e-err").textContent=t("ok");render()};
+function sensCard(){$("sensbox").innerHTML=`<div class="note">${t("sensinfo")}</div>`+PA.map(p=>`<div>${t(p)}${p=="pain"?"":" ("+UN[p]+")"}: <span class="demo">${t("demo")}</span></div>`).join("")}
+function setMode(m){const man=m=="man";$("entf").style.display=man?"":"none";$("sensbox").style.display=man?"none":"block";$("m-man").classList.toggle("on",man);$("m-sen").classList.toggle("on",!man);if(!man)sensCard()}
+$("m-man").onclick=()=>setMode("man");
+$("m-sen").onclick=()=>setMode("sen");
+$("e-t").value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+setLang(L);
+</script>
+</body>
+</html>
